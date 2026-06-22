@@ -6,6 +6,9 @@ venv/
 models/
 data/
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.log
 .codex/
 디자인 템플릿/
@@ -14,3 +17,15 @@ data/
 *.hwp
 *firebase-adminsdk*.json
 firebase-service-account.json
+*service-account*.json
+*serviceAccount*.json
+credentials*.json
+secrets*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.sqlite
+*.sqlite3
+*.db
