@@ -1,6 +1,7 @@
 import base64
 from difflib import SequenceMatcher
 import json
+import os
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -128,6 +129,8 @@ def demo_ocr_result(
 
 
 async def extract_checkup_values_from_upload(file: UploadFile, settings: Settings) -> dict:
+    if settings.ocr_provider.lower() == 'openai' and os.getenv('ALLOW_GPT_MODELS') != '1':
+        raise OcrRuntimeError('GPT OCR 사용이 현재 보류 중입니다. 업로드 값을 추출하지 않았습니다.', status_code=503)
     document = await _read_upload(file, settings)
     provider = settings.ocr_provider.lower()
 
@@ -192,6 +195,8 @@ async def _read_upload(file: UploadFile, settings: Settings) -> UploadedDocument
 
 
 async def _extract_with_openai(document: UploadedDocument, settings: Settings) -> dict[str, Any]:
+    if os.getenv('ALLOW_GPT_MODELS') != '1':
+        raise RuntimeError('GPT 모델 사용이 현재 보류 중입니다. Claude 또는 Gemini를 선택하세요.')
     content_items: list[dict[str, Any]] = [{"type": "input_text", "text": _ocr_prompt()}]
     encoded = base64.b64encode(document.content).decode("ascii")
 
